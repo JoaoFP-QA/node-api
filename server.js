@@ -111,6 +111,8 @@ server.delete('/projects/:id', async (request, reply) => {
     return reply.status(204).send()
 })
 
-server.listen({ port: process.env.PORT || 3333 }, () => {
+server.listen({ 
+    host: '0.0.0.0',
+    port: process.env.PORT || 3333 }, () => {
     console.log(`🚀 Servidor rodando em http://localhost:${process.env.PORT || 3333}`)
 })
