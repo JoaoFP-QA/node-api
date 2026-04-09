@@ -111,8 +111,20 @@ server.delete('/projects/:id', async (request, reply) => {
     return reply.status(204).send()
 })
 
-server.listen({ 
-    host: '0.0.0.0',
-    port: process.env.PORT || 3333 }, () => {
-    console.log(`🚀 Servidor rodando em http://localhost:${process.env.PORT || 3333}`)
-})
+const start = async () => {
+  try {
+    const port = process.env.PORT || 10000
+
+    await server.listen({
+      host: '0.0.0.0',
+      port: port
+    })
+
+    console.log(`🚀 Servidor rodando na porta ${port}`)
+  } catch (err) {
+    console.error('Erro ao iniciar servidor:', err)
+    process.exit(1)
+  }
+}
+
+start()
