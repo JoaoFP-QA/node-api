@@ -1,8 +1,14 @@
 import { fastify } from 'fastify'
 import pool from './db.js'
 import 'dotenv/config'
+import cors from '@fastify/cors'
+
 
 const server = fastify({ logger: true })
+
+await server.register(cors, {
+  origin: '*', 
+})
 
 server.get('/', () => {
     return { status: 'ok', mensagem: 'API rodando' }
@@ -86,13 +92,25 @@ server.post('/projects', async (request, reply) => {
     if (categoryExists.rowCount === 0) {
         return reply.status(400).send({ error: 'Categoria inválida' })
     }
+     const cost = 0
 
     const result = await pool.query(
-        'INSERT INTO projects (name, budget, category_id) VALUES ($1, $2, $3) RETURNING *',
-        [name, budget, category.id]
+        'INSERT INTO projects (name, budget, cost, category_id) VALUES ($1, $2, $3, $4) RETURNING *',
+        [name, budget, cost, category.id]
     )
 
-    return reply.status(201).send(result.rows[0])
+    const project = result.rows[0]
+
+    return reply.status(201).send({
+        id: project.id,
+        name: project.name,
+        budget: project.budget,
+        cost: project.cost,
+        category: {
+            id: category.id,
+            name: category.name
+        }
+    })
 })
 
 // DELETE projeto
